@@ -6,10 +6,10 @@ Use this checklist alongside `work_log.md`.
 
 Active threads — read these first to know what work is in flight:
 
-- **Weekly auto-update reliability** (claude-opus-5-5, 2026-11-21) — the May
-  patches never ran (frozen `$0` copy); real-diff runs still fail when Haiku asks
-  clarifying questions. Next action: the three fixes listed below, awaiting user
-  go-ahead.
+- **Weekly auto-update reliability** (claude-opus-5-5, 2026-11-21) — fixes
+  applied and chain restarted (job 2527402, runs 2026-11-27 10:00). Next action:
+  read that run's `~/logs/brainflow_update_<jobid>.out`, and watch the first
+  real structural diff after it.
 
 When an agent (or human) creates or significantly updates a thread/plan here,
 include model + version, effort/thinking mode, and token budget (if known) in
@@ -17,7 +17,7 @@ parentheses after the thread name.
 
 ## Weekly auto-update reliability (claude-opus-4-7-era diagnosis; see Yue/WORK_LOG.md 2026-05-08)
 
-Status: in progress — May patches not yet live (see 2026-11-21 diagnosis below)
+Status: fixes applied 2026-11-21; awaiting confirmation on live runs
 
 Framing: the weekly job failed silently three weeks running (Apr 22 / 29,
 May 6) and again surfaced a no-markers error (May 8, May 22). Root cause: when
@@ -47,17 +47,17 @@ real-diff failures on 2026-10-23 and 2026-11-13 were Haiku replying with
 clarifying questions (it is asked for file counts/types but only sees folder
 paths), which `NO_UPDATES_NEEDED` would not have caught.
 
+Applied 2026-11-21 (backup: `~/weekly_brainflow_update.sh.bak-2026-11-21`):
+resubmit via absolute `$SELF`; per-new-folder facts + "never ask questions"
+prompt rules; error commit stages `CHANGELOG.md`; Haiku co-author trailer;
+time limit 30 min → 1 h. Chain restarted as job 2527402.
+
 Remaining work:
 
-- Change the resubmit line to the absolute script path; `scancel` the pending
-  job and `sbatch ~/weekly_brainflow_update.sh` once to restart the chain.
-- Feed Haiku per-new-folder file counts + top extensions, and add a "never ask
-  questions; write a conservative entry instead" rule to the prompt.
-- On the error path, also stage `CHANGELOG.md` (the running copy commits only
-  `ERROR_LOG.md`, stranding the week's changelog entry); fix the stale
-  `Co-Authored-By: Claude Sonnet 4.6` trailer (model is Haiku 4.5).
-- Then confirm on the next real structural diff that output is marker-wrapped
-  and pushed cleanly.
+- 2026-11-27 run: confirm it completes and resubmits itself (the new pending job
+  should again pass `scontrol write batch_script <jobid> - | diff - ~/weekly_brainflow_update.sh`).
+- First real structural diff on the live chain: confirm marker-wrapped output or
+  a clean `NO_UPDATES_NEEDED`, and a clean push. Close this thread after that.
 
 ## Background / Paused
 

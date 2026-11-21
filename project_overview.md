@@ -35,10 +35,9 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
 - SLURM batch script on the `interactive` partition. No crontab on this cluster
   (PAM policy), so it self-resubmits a fresh job 7 days out at the end of each
   run.
-- **The chain runs a frozen copy, not this file.** The resubmit line currently
-  passes `"$0"`, which under SLURM is the spooled copy of the script from
-  whenever the chain was last started by hand. Edits to the file on disk do not
-  reach the chain — see [Lessons Learned](#lessons-learned).
+- Resubmits itself via the absolute path in `$SELF`, never `"$0"` (SLURM's
+  frozen spool copy) — see [Lessons Learned](#lessons-learned). Time limit 1 h;
+  a run takes ~15–20 min, mostly the `du` over the archive.
 - Slurm logs: `~/logs/brainflow_update_%j.{out,err}`; on error it also copies
   Claude's raw output to `~/logs/brainflow_claude_<jobid>.txt`.
 
@@ -48,9 +47,11 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
 
 - Tracks directories at depth 1–2 plus root files, **sizes stripped** before
   diffing. Only structural adds/removes/renames register; content edits do not.
-- If no diff, it exits at zero cost. (The on-disk script also has a bootstrap
-  fast path — missing snapshot → write it and exit without calling Claude — but
-  as of 2026-11-21 the running chain predates it; see Lessons Learned.)
+- If the snapshot is missing (first run), the job writes it and exits without
+  calling Claude — the bootstrap fast path. If no diff, it exits at zero cost.
+- For each newly added folder, the job scans file count, top-5 extensions,
+  size, and immediate subfolders (each scan capped at 120 s) and passes these
+  facts to Haiku.
 
 ### 3. Surgical README update (the only Claude call)
 
@@ -58,12 +59,11 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
   in headless mode and asks it to rewrite only the changed sections of
   `README.md`, identified by `<!-- BEGIN:tag --> / <!-- END:tag -->` markers.
 - If no section needs editing, Haiku is told to emit the literal token
-  `NO_UPDATES_NEEDED` and the apply step short-circuits. (On-disk script only;
-  not yet live in the chain as of 2026-11-21.)
-- Haiku sees only the directory diff, not folder contents, so it cannot honestly
-  update file counts/types for a new folder. When the folder name is opaque it
-  replies with clarifying questions instead of marked sections, and the run is
-  logged as an error (2026-10-23, 2026-11-13).
+  `NO_UPDATES_NEEDED` and the apply step short-circuits.
+- The prompt forbids clarifying questions: an unclear folder gets a conservative
+  "purpose not yet documented" entry built from the scanned facts. (Before
+  2026-11-21 Haiku got no facts and asked questions instead, logged as errors
+  on 2026-10-23 and 2026-11-13.)
 
 ### 4. Deterministic logs + publish
 
@@ -71,9 +71,9 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
   attributing changes to experimenter folders by name, shared data as
   *shared data*.
 - `ERROR_LOG.md` — prepended and pushed on failure so problems are visible
-  without logging into the cluster. (The running copy commits only
-  `ERROR_LOG.md` on failure, leaving that week's `CHANGELOG.md` entry
-  uncommitted until someone commits it by hand.)
+  without logging into the cluster. The error commit also stages
+  `CHANGELOG.md`, so the week's changelog entry isn't stranded. Errors are
+  additionally appended to the parent `Yue/WORK_LOG.md` as a local fallback.
 - Commit + push to `yzhaoinuw/BrainFlowZZZ_directory_overview`.
 
 ## Repo Structure Map
@@ -204,7 +204,8 @@ sbatch --begin="$next" "$SELF"
 ```
 
 Then `scancel` the pending job and `sbatch` the script once by hand so the new
-chain starts from the current file.
+chain starts from the current file. (Applied 2026-11-21: chain restarted as job
+2527402, queued script verified identical to the file on disk.)
 
 **General rule.** For any self-resubmitting SLURM job: after editing the script,
 check `scontrol write batch_script` on the pending job before assuming the edit
@@ -213,8 +214,8 @@ and so passes, while the chain keeps running the old copy.
 
 ## Questions Worth Clarifying Later
 
-- Whether giving Haiku per-folder file counts/extensions plus a "never ask
-  questions" rule is enough to stop the clarifying-question failures, or whether
-  the apply step also needs a fallback (see `agent_worklog/next_steps.md`).
+- Whether the scanned-facts + "never ask questions" prompt holds up across
+  real weekly diffs, or whether the apply step also needs a fallback (see
+  `agent_worklog/next_steps.md`).
 - Whether the self-resubmitting SLURM chain is the long-term plan, or whether a
   more durable scheduler should replace it if cluster policy ever allows.

@@ -4,6 +4,28 @@ Prepend new session notes to the top of this file.
 
 ## 2026-11-21
 
+### Fix weekly job script + restart SLURM chain (claude-opus-5-5)
+
+- Edited `~/weekly_brainflow_update.sh` (outside repo; backup at
+  `~/weekly_brainflow_update.sh.bak-2026-11-21`): resubmit via absolute `$SELF`
+  instead of `"$0"`; scan each newly added folder (count, top extensions, size,
+  subfolders; 120 s cap) and feed the facts to Haiku; prompt now forbids
+  clarifying questions and asks for conservative entries; error commit also
+  stages `CHANGELOG.md`; trailer corrected to Haiku 4.5; `--time` 30 min → 1 h
+  because runs had crept from 13 to 19 min.
+- Decision: kept the Nov 27 10:00 slot instead of running immediately.
+- Verification:
+  - `bash -n` on the script — OK.
+  - Replayed the 2026-11-13 failure (`AaronTran/DFD Images`) through a sandboxed
+    copy (scratch repo clone + scratch snapshot, push/resubmit disabled, one real
+    Haiku call): facts `17 files; .png x7, .fig x7, ...; 239M`; Haiku returned
+    `NO_UPDATES_NEEDED` (consistent with the "only when purpose is clear"
+    quick-lookup rule) and the run committed cleanly — previously this exact
+    diff produced clarifying questions and an error.
+  - `scancel 2511404`; `sbatch --begin=2026-11-27T10:00:00` → job 2527402;
+    `scontrol write batch_script 2527402 - | diff - ~/weekly_brainflow_update.sh`
+    — identical.
+
 ### Weekly-job error diagnosis + treaty update v0.3.2 → v0.11.1 (claude-opus-5-5)
 
 - Root cause of the recurring `ERROR_LOG.md` entries: the self-resubmitting
