@@ -35,6 +35,10 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
 - SLURM batch script on the `interactive` partition. No crontab on this cluster
   (PAM policy), so it self-resubmits a fresh job 7 days out at the end of each
   run.
+- **The chain runs a frozen copy, not this file.** The resubmit line currently
+  passes `"$0"`, which under SLURM is the spooled copy of the script from
+  whenever the chain was last started by hand. Edits to the file on disk do not
+  reach the chain — see [Lessons Learned](#lessons-learned).
 - Slurm logs: `~/logs/brainflow_update_%j.{out,err}`; on error it also copies
   Claude's raw output to `~/logs/brainflow_claude_<jobid>.txt`.
 
@@ -44,8 +48,9 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
 
 - Tracks directories at depth 1–2 plus root files, **sizes stripped** before
   diffing. Only structural adds/removes/renames register; content edits do not.
-- If the snapshot is missing (first run), the job writes it and exits without
-  calling Claude — the bootstrap fast path. If no diff, it exits at zero cost.
+- If no diff, it exits at zero cost. (The on-disk script also has a bootstrap
+  fast path — missing snapshot → write it and exit without calling Claude — but
+  as of 2026-11-21 the running chain predates it; see Lessons Learned.)
 
 ### 3. Surgical README update (the only Claude call)
 
@@ -53,7 +58,12 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
   in headless mode and asks it to rewrite only the changed sections of
   `README.md`, identified by `<!-- BEGIN:tag --> / <!-- END:tag -->` markers.
 - If no section needs editing, Haiku is told to emit the literal token
-  `NO_UPDATES_NEEDED` and the apply step short-circuits.
+  `NO_UPDATES_NEEDED` and the apply step short-circuits. (On-disk script only;
+  not yet live in the chain as of 2026-11-21.)
+- Haiku sees only the directory diff, not folder contents, so it cannot honestly
+  update file counts/types for a new folder. When the folder name is opaque it
+  replies with clarifying questions instead of marked sections, and the run is
+  logged as an error (2026-10-23, 2026-11-13).
 
 ### 4. Deterministic logs + publish
 
@@ -61,7 +71,9 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
   attributing changes to experimenter folders by name, shared data as
   *shared data*.
 - `ERROR_LOG.md` — prepended and pushed on failure so problems are visible
-  without logging into the cluster.
+  without logging into the cluster. (The running copy commits only
+  `ERROR_LOG.md` on failure, leaving that week's `CHANGELOG.md` entry
+  uncommitted until someone commits it by hand.)
 - Commit + push to `yzhaoinuw/BrainFlowZZZ_directory_overview`.
 
 ## Repo Structure Map
@@ -70,9 +82,10 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
 BrainFlowZZZ_directory_overview/
 |- AGENTS.md            # treaty: read first
 |- project_overview.md  # this file
+|- treaty_conventions.md # treaty mechanics, maintained upstream — don't edit
 |- next_steps.md        # in-flight threads
-|- work_log.md          # session history (+ work_log_archive/)
-|- work_log_archive/
+|- work_log.md          # session history
+|- work_log_archive/    # rotated work-log chunks
 |- README.md            # THE PRODUCT: the data overview / index (== DATA_OVERVIEW.md)
 |- CHANGELOG.md         # machine-prepended weekly change attribution
 |- ERROR_LOG.md         # machine-prepended weekly job errors
@@ -89,6 +102,8 @@ BrainFlowZZZ_directory_overview/
 
 ## What Looks Active vs. Legacy
 
+This section and the next are the two maps that keep an agent from editing the wrong file.
+
 ### Active / relevant now
 
 - [`README.md`](README.md) — the live index; hand-edit this, preserving markers.
@@ -102,6 +117,31 @@ BrainFlowZZZ_directory_overview/
   the parent `Yue/WORK_LOG.md` records how the index and weekly job were built;
   `Yue/CLAUDE.md` holds cluster/environment guidance. These are reference, not
   edited as part of normal work here.
+
+## Authored vs. Derived
+
+The other axis: which files are written by hand, and which are regenerated from something else. Editing a derived file is worse than editing a legacy one — the change looks like it worked, then silently disappears the next time the generator runs.
+
+Applies to any repo with codegen, migrations, lockfiles, compiled assets, extracted state, or build output.
+
+### Authored — hand-edit these
+
+- [`README.md`](README.md) — the index. Text outside the marked sections is
+  never touched by the weekly job; text *inside* a `BEGIN:`/`END:` pair can be
+  rewritten by Haiku whenever that section is affected by a diff. Keep the
+  markers intact.
+- `AGENTS.md`, `project_overview.md`, `next_steps.md`, `work_log.md` — treaty
+  docs, authored by agents/humans.
+
+### Derived — never hand-edit; regenerate instead
+
+- [`CHANGELOG.md`](CHANGELOG.md), [`ERROR_LOG.md`](ERROR_LOG.md) — prepended by
+  `~/weekly_brainflow_update.sh` from the structural diff; source of truth is
+  the archive itself vs. `Yue/.brainflow_snapshot`.
+- [`treaty_conventions.md`](treaty_conventions.md) — owned by the upstream
+  treaty template; refreshed by `treaty update`.
+- [`.copier-answers.yml`](.copier-answers.yml) — Copier's record of the treaty
+  answers and pinned version; changed by `treaty update`, never by hand.
 
 ## Tests And Fixtures
 
@@ -129,10 +169,50 @@ To understand this repo, read in this order:
 4. `~/weekly_brainflow_update.sh` — the job, if you need to change its behavior.
 5. [`next_steps.md`](next_steps.md) — what's currently in flight.
 
+## Lessons Learned
+
+### A self-resubmitting SLURM job runs a frozen copy of itself (found 2026-11-21)
+
+**Symptom.** Fixes made to `~/weekly_brainflow_update.sh` on 2026-05-08 (the
+bootstrap fast path and the `NO_UPDATES_NEEDED` signal) never took effect.
+Months of `ERROR_LOG.md` entries kept the *pre-fix* error wording, which was the
+tell.
+
+**Cause.** The job reschedules itself with `sbatch --begin="$next" "$0"`. Inside
+a SLURM batch job, `$0` is not the path you submitted — it is SLURM's spooled
+copy of the script, `/var/spool/slurm/job<id>/slurm_script`, snapshotted at
+submit time. Each run resubmits that snapshot, so the chain keeps running
+whatever version existed when it was last started by hand, regardless of later
+edits to the file on disk. (`BASH_SOURCE[0]` and `$(realpath "$0")` have the
+same problem.)
+
+**How it was confirmed.** Dump the script the next queued run will execute and
+compare it with the file on disk:
+
+```bash
+squeue -u $USER -o '%i %j %S %o'                  # find the pending job id
+scontrol write batch_script <jobid> - | diff - ~/weekly_brainflow_update.sh
+```
+
+**Fix.** Resubmit by absolute path, never `"$0"`:
+
+```bash
+SELF=/home/yzhao38/weekly_brainflow_update.sh
+sbatch --begin="$next" "$SELF"
+```
+
+Then `scancel` the pending job and `sbatch` the script once by hand so the new
+chain starts from the current file.
+
+**General rule.** For any self-resubmitting SLURM job: after editing the script,
+check `scontrol write batch_script` on the pending job before assuming the edit
+is live. A test run started by hand with `sbatch ~/script.sh` runs the new code
+and so passes, while the chain keeps running the old copy.
+
 ## Questions Worth Clarifying Later
 
-- Whether the recurring "Haiku emits prose instead of `NO_UPDATES_NEEDED`"
-  failure mode is now fully resolved by the v0.3-era prompt/fast-path fixes, or
-  still needs a guard in the apply step (see `next_steps.md`).
+- Whether giving Haiku per-folder file counts/extensions plus a "never ask
+  questions" rule is enough to stop the clarifying-question failures, or whether
+  the apply step also needs a fallback (see `next_steps.md`).
 - Whether the self-resubmitting SLURM chain is the long-term plan, or whether a
   more durable scheduler should replace it if cluster policy ever allows.
