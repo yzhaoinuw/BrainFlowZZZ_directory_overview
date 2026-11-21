@@ -2,7 +2,7 @@
 
 This file is the first thing any agent (Claude, Codex, or other) should read when joining a session on this repo. It defines the runtime, the common tasks, the conventions, and the project-specific reminders.
 
-**Keep this file lean — aim for under 150 lines.** It is a quick-reference map, not a manual: when a topic needs more than a few tight lines, put the detail in the doc it points to and link there instead of growing this file. Generic treaty mechanics already live in [`treaty_conventions.md`](treaty_conventions.md); keep this file for the answers specific to *this* project.
+**Keep this file lean — aim for under 150 lines.** It is a quick-reference map, not a manual: when a topic needs more than a few tight lines, put the detail in the doc it points to and link there instead of growing this file. Generic treaty mechanics already live in [`agent_worklog/treaty_conventions.md`](agent_worklog/treaty_conventions.md); keep this file for the answers specific to *this* project.
 
 ## Startup Rule
 
@@ -51,33 +51,33 @@ Pre-flight checklist before committing:
 
 - Verification is green: `rg -n '<!-- (BEGIN|END):' README.md` shows balanced markers.
 - Internal links and folder paths referenced in the docs still resolve.
-- A new `work_log.md` entry records the decisions made and the verification commands actually run — see [When To Update Treaty Docs](#when-to-update-treaty-docs).
+- A new `agent_worklog/work_log.md` entry records the decisions made and the verification commands actually run — see [When To Update Treaty Docs](#when-to-update-treaty-docs).
 
 ## When To Update Treaty Docs
 
-At the end of any substantive work session, prepend an entry to `work_log.md` and bring `next_steps.md` in line with it — unless the user asks you not to document it, says it is off the book, or the exchange was clearly trivial.
+At the end of any substantive work session, prepend an entry to `agent_worklog/work_log.md` and bring `agent_worklog/next_steps.md` in line with it — unless the user asks you not to document it, says it is off the book, or the exchange was clearly trivial.
 
-The rule that decides what goes in: **the work log records decisions about the project, not the content of the work produced.** The work itself is already in version control; the reasoning behind it is not. See [Work Log Discipline](treaty_conventions.md#work-log-discipline) for what counts as substantive, what to skip, and how an entry is structured.
+The rule that decides what goes in: **the work log records decisions about the project, not the content of the work produced.** The work itself is already in version control; the reasoning behind it is not. See [Work Log Discipline](agent_worklog/treaty_conventions.md#work-log-discipline) for what counts as substantive, what to skip, and how an entry is structured.
 
 ## Branch Handoff Discipline
 
 Before switching away from an experimental or feature branch, fully resolve the work on that branch: confirm it holds all intended changes, that they are committed, and whether the user expects them merged, pushed, or intentionally parked.
 
-Do not switch to the integration branch (`main`) or start new work elsewhere while important experimental-branch changes are only local, unmerged, or unverified. Pre-switch checks and the recovery procedure: [Branch Handoff](treaty_conventions.md#branch-handoff).
+Do not switch to the integration branch (`main`) or start new work elsewhere while important experimental-branch changes are only local, unmerged, or unverified. Pre-switch checks and the recovery procedure: [Branch Handoff](agent_worklog/treaty_conventions.md#branch-handoff).
 
 ## Updating The Treaty
 
-Pulling upstream treaty refinements into this project is a maintainer's call — only do it when asked, and note it is distinct from updating `work_log.md` / `next_steps.md` content (above).
+Pulling upstream treaty refinements into this project is a maintainer's call — only do it when asked, and note it is distinct from updating `agent_worklog/work_log.md` / `agent_worklog/next_steps.md` content (above).
 
-`treaty diff` shows this project's section-level drift from the template version it is pinned to; `treaty update --dry-run` previews the merge; `treaty update` applies it as a three-way merge and can leave conflict markers to resolve. Procedure: [Updating The Treaty](treaty_conventions.md#updating-the-treaty).
+`treaty diff` shows this project's section-level drift from the template version it is pinned to; `treaty update --dry-run` previews the merge; `treaty update` applies it as a three-way merge and can leave conflict markers to resolve. Procedure: [Updating The Treaty](agent_worklog/treaty_conventions.md#updating-the-treaty).
 
 ## Documentation
 
 Read these documents only as needed. The map below names each file and when it's worth opening.
 
-- `treaty_conventions.md` — the generic treaty mechanics: work-log criteria and structure, dated-entry and rotation rules, branch handoff, and how `treaty update` behaves. Maintained upstream — prefer not to edit it.
-- `work_log.md` and `work_log_archive/` — recent implementation history, decisions, experiment outcomes, and verification breadcrumbs. Default to reading the two most recent dated entries; find anchors with `rg -n '^## [0-9]{4}-[0-9]{2}-[0-9]{2}' work_log.md`.
-- `next_steps.md` — unfinished work from previous sessions. The "Currently Hot" pointer at the top names the active threads; read it first.
+- `agent_worklog/treaty_conventions.md` — the generic treaty mechanics: work-log criteria and structure, dated-entry and rotation rules, branch handoff, and how `treaty update` behaves. Maintained upstream — prefer not to edit it.
+- `agent_worklog/work_log.md` and `agent_worklog/work_log_archive/` — recent implementation history, decisions, experiment outcomes, and verification breadcrumbs. Default to reading the two most recent dated entries; find anchors with `rg -n '^## [0-9]{4}-[0-9]{2}-[0-9]{2}' agent_worklog/work_log.md`.
+- `agent_worklog/next_steps.md` — unfinished work from previous sessions. The "Currently Hot" pointer at the top names the active threads; read it first.
 - `project_overview.md` — codebase structure, for onboarding or when a task touches an unfamiliar area. "What Looks Active vs. Legacy" and "Authored vs. Derived" are the two maps to check before editing anything.
 - `README.md` — user-facing setup, packaging, usage, and input-file expectations.
 - `CONTRIBUTING.md` (if present) — collaboration workflow, branch/test expectations, documentation conventions.
@@ -113,4 +113,4 @@ Add domain-specific gotchas here. These are the things that aren't obvious from 
 - The update script, snapshot, API key (`~/.claude_env`), and run logs live in `$HOME` (`/gpfs/fs1/home/yzhao38/`), **not** in this repo.
 - No crontab on this cluster (PAM policy) — the weekly job self-resubmits a SLURM job 7 days out. If the chain dies, restart it with `sbatch ~/weekly_brainflow_update.sh`.
 - **Editing `~/weekly_brainflow_update.sh` does not change the running chain** until the resubmit line names the script by absolute path (not `"$0"`) and the chain is restarted. SLURM's `$0` is a frozen spool copy; this silently kept the May 2026 fixes from ever running. Check what the next run will execute with `scontrol write batch_script <jobid> -`. Details: [Lessons Learned](project_overview.md#lessons-learned).
-- Known live issue: when the diff only names new folders, Haiku can't infer file counts/types and replies with clarifying questions instead of marked sections, which the apply step logs as an error (Oct 23 and Nov 13, 2026). See `next_steps.md`.
+- Known live issue: when the diff only names new folders, Haiku can't infer file counts/types and replies with clarifying questions instead of marked sections, which the apply step logs as an error (Oct 23 and Nov 13, 2026). See `agent_worklog/next_steps.md`.

@@ -82,10 +82,12 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
 BrainFlowZZZ_directory_overview/
 |- AGENTS.md            # treaty: read first
 |- project_overview.md  # this file
-|- treaty_conventions.md # treaty mechanics, maintained upstream — don't edit
-|- next_steps.md        # in-flight threads
-|- work_log.md          # session history
-|- work_log_archive/    # rotated work-log chunks
+|- agent_worklog/       # treaty working docs
+|  |- README.md            # what the folder holds (upstream-maintained)
+|  |- treaty_conventions.md # treaty mechanics, maintained upstream — don't edit
+|  |- next_steps.md        # in-flight threads
+|  |- work_log.md          # session history
+|  |- work_log_archive/    # rotated work-log chunks
 |- README.md            # THE PRODUCT: the data overview / index (== DATA_OVERVIEW.md)
 |- CHANGELOG.md         # machine-prepended weekly change attribution
 |- ERROR_LOG.md         # machine-prepended weekly job errors
@@ -130,7 +132,7 @@ Applies to any repo with codegen, migrations, lockfiles, compiled assets, extrac
   never touched by the weekly job; text *inside* a `BEGIN:`/`END:` pair can be
   rewritten by Haiku whenever that section is affected by a diff. Keep the
   markers intact.
-- `AGENTS.md`, `project_overview.md`, `next_steps.md`, `work_log.md` — treaty
+- `AGENTS.md`, `project_overview.md`, `agent_worklog/next_steps.md`, `agent_worklog/work_log.md` — treaty
   docs, authored by agents/humans.
 
 ### Derived — never hand-edit; regenerate instead
@@ -138,7 +140,7 @@ Applies to any repo with codegen, migrations, lockfiles, compiled assets, extrac
 - [`CHANGELOG.md`](CHANGELOG.md), [`ERROR_LOG.md`](ERROR_LOG.md) — prepended by
   `~/weekly_brainflow_update.sh` from the structural diff; source of truth is
   the archive itself vs. `Yue/.brainflow_snapshot`.
-- [`treaty_conventions.md`](treaty_conventions.md) — owned by the upstream
+- [`agent_worklog/treaty_conventions.md`](agent_worklog/treaty_conventions.md) — owned by the upstream
   treaty template; refreshed by `treaty update`.
 - [`.copier-answers.yml`](.copier-answers.yml) — Copier's record of the treaty
   answers and pinned version; changed by `treaty update`, never by hand.
@@ -167,7 +169,7 @@ To understand this repo, read in this order:
 2. [`AGENTS.md`](AGENTS.md) — how to work here and the gotchas.
 3. This file — the auto-update mechanism.
 4. `~/weekly_brainflow_update.sh` — the job, if you need to change its behavior.
-5. [`next_steps.md`](next_steps.md) — what's currently in flight.
+5. [`agent_worklog/next_steps.md`](agent_worklog/next_steps.md) — what's currently in flight.
 
 ## Lessons Learned
 
@@ -213,6 +215,6 @@ and so passes, while the chain keeps running the old copy.
 
 - Whether giving Haiku per-folder file counts/extensions plus a "never ask
   questions" rule is enough to stop the clarifying-question failures, or whether
-  the apply step also needs a fallback (see `next_steps.md`).
+  the apply step also needs a fallback (see `agent_worklog/next_steps.md`).
 - Whether the self-resubmitting SLURM chain is the long-term plan, or whether a
   more durable scheduler should replace it if cluster policy ever allows.

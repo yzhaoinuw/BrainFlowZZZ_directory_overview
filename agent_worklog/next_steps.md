@@ -6,10 +6,10 @@ Use this checklist alongside `work_log.md`.
 
 Active threads — read these first to know what work is in flight:
 
-- **Weekly auto-update reliability** — confirm the patched `~/weekly_brainflow_update.sh`
-  produces correct marker-wrapped output on a *real* structural diff (it has only
-  been exercised on the no-diff / bootstrap paths so far). Next action: inspect
-  the next scheduled run's logs.
+- **Weekly auto-update reliability** (claude-opus-5-5, 2026-11-21) — the May
+  patches never ran (frozen `$0` copy); real-diff runs still fail when Haiku asks
+  clarifying questions. Next action: the three fixes listed below, awaiting user
+  go-ahead.
 
 When an agent (or human) creates or significantly updates a thread/plan here,
 include model + version, effort/thinking mode, and token budget (if known) in
@@ -17,7 +17,7 @@ parentheses after the thread name.
 
 ## Weekly auto-update reliability (claude-opus-4-7-era diagnosis; see Yue/WORK_LOG.md 2026-05-08)
 
-Status: in progress (patched, awaiting a real-diff confirmation run)
+Status: in progress — May patches not yet live (see 2026-11-21 diagnosis below)
 
 Framing: the weekly job failed silently three weeks running (Apr 22 / 29,
 May 6) and again surfaced a no-markers error (May 8, May 22). Root cause: when
@@ -39,13 +39,25 @@ Patches already applied to `~/weekly_brainflow_update.sh`:
 - Prompt instructs Haiku to emit the literal `NO_UPDATES_NEEDED` token when no
   section needs editing; apply step short-circuits cleanly on it.
 
+2026-11-21 diagnosis (claude-opus-5-5): the patches above were **never live**.
+The chain resubmits `"$0"`, SLURM's frozen spool copy, so it still runs the
+pre-May-8 script (confirmed with `scontrol write batch_script 2511404 -`). See
+[Lessons Learned](../project_overview.md#lessons-learned). Separately, the
+real-diff failures on 2026-10-23 and 2026-11-13 were Haiku replying with
+clarifying questions (it is asked for file counts/types but only sees folder
+paths), which `NO_UPDATES_NEEDED` would not have caught.
+
 Remaining work:
 
-- Verify a run with a genuine structural diff yields correct marker-wrapped
-  output from Haiku and a clean push. Until then this is "fixed in theory."
-- Check the next scheduled run's `~/logs/brainflow_update_<jobid>.out`. If a real
-  diff hasn't landed, force one (delete `.brainflow_snapshot`, `sbatch` the job)
-  to exercise the Claude-update path end-to-end.
+- Change the resubmit line to the absolute script path; `scancel` the pending
+  job and `sbatch ~/weekly_brainflow_update.sh` once to restart the chain.
+- Feed Haiku per-new-folder file counts + top extensions, and add a "never ask
+  questions; write a conservative entry instead" rule to the prompt.
+- On the error path, also stage `CHANGELOG.md` (the running copy commits only
+  `ERROR_LOG.md`, stranding the week's changelog entry); fix the stale
+  `Co-Authored-By: Claude Sonnet 4.6` trailer (model is Haiku 4.5).
+- Then confirm on the next real structural diff that output is marker-wrapped
+  and pushed cleanly.
 
 ## Background / Paused
 

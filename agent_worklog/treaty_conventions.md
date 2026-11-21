@@ -2,9 +2,9 @@
 
 The generic mechanics of the Agent Collab Treaty: what belongs in the work log, how dated entries are written and rotated, how branches are handed off, and how `treaty update` behaves.
 
-**This file is maintained upstream.** `treaty update` keeps it current, which also makes it the file where local edits are most likely to collide. Project-specific answers — the runtime, the common tasks, the reminders, the documentation map — belong in [`AGENTS.md`](AGENTS.md), which upstream does not revise.
+**This file is maintained upstream.** `treaty update` keeps it current, which also makes it the file where local edits are most likely to collide. Project-specific answers — the runtime, the common tasks, the reminders, the documentation map — belong in [`../AGENTS.md`](../AGENTS.md), which upstream does not revise.
 
-Read this when you are about to *perform* one of these procedures. `AGENTS.md` is what you read at the start of a session.
+Read this when you are about to *perform* one of these procedures. `../AGENTS.md` is what you read at the start of a session.
 
 ## Work Log Discipline
 
@@ -29,7 +29,7 @@ Each session entry records the model + version, effort/thinking mode, and token 
 
 When a session creates or changes future work, update `next_steps.md` in the same pass: add concrete follow-ups, remove completed items, and keep "Currently Hot" accurate.
 
-`next_steps.md` is laid out by heading level. An active thread is a `##` section between "Currently Hot" and "Background / Paused"; a paused one is a `###` under "Background / Paused". Moving a thread between the two means changing its heading level, not just where it sits. Keep the file to follow-ups: once a feature ships, its design detail belongs in `project_overview.md`. A Currently Hot link uses the heading's GitHub anchor, which drops punctuation other than `-` and `_`: `## Fit the model (gpt-5.5)` is `#fit-the-model-gpt-55`. `treaty validate` checks every such link and names the anchor it most likely meant.
+`next_steps.md` is laid out by heading level. An active thread is a `##` section between "Currently Hot" and "Background / Paused"; a paused one is a `###` under "Background / Paused". Moving a thread between the two means changing its heading level, not just where it sits. Keep the file to follow-ups: once a feature ships, its design detail belongs in `../project_overview.md`. A Currently Hot link uses the heading's GitHub anchor, which drops punctuation other than `-` and `_`: `## Fit the model (gpt-5.5)` is `#fit-the-model-gpt-55`. `treaty validate` checks every such link and names the anchor it most likely meant.
 
 ## Work Log Rotation And Dating
 
@@ -83,8 +83,8 @@ All of it runs off `.copier-answers.yml` at the repo root — Copier's record of
 
 How much an edit will cost you at update time depends on *what* you edit, not how much:
 
-- **Bracket placeholders** (`[path/to/entrypoint]`) are conflict-free by construction. Upstream will never ship a revision to them, so replacing them costs nothing later. Most of `project_overview.md` is this.
-- **Maintained guidance** — the prose in this file — is actively revised upstream, so local edits here are the ones that turn into conflicts. Prefer adding to `AGENTS.md` over editing this file.
+- **Bracket placeholders** (`[path/to/entrypoint]`) are conflict-free by construction. Upstream will never ship a revision to them, so replacing them costs nothing later. Most of `../project_overview.md` is this.
+- **Maintained guidance** — the prose in this file — is actively revised upstream, so local edits here are the ones that turn into conflicts. Prefer adding to `../AGENTS.md` over editing this file.
 - **Renaming a heading is the worst single thing you can do.** A three-way merge reads it as a delete plus an unrelated add, so a later upstream edit to that section conflicts *and* cannot be auto-resolved. If you want different wording, change the body and leave the heading alone. `treaty diff` flags renamed headings specifically.
 - **Deleting a section** is the next-worst: upstream edits to it arrive with nothing local to merge into. Where the treaty offers a question for a section you don't want (`has_releases`, `uses_precommit`, `include_git_ownership_note`), answer it instead of deleting — the section then never renders and never conflicts.
-- **Adding a section** always merges cleanly. Domain-specific conventions belong in `AGENTS.md` as new sections.
+- **Adding a section** always merges cleanly. Domain-specific conventions belong in `../AGENTS.md` as new sections.
