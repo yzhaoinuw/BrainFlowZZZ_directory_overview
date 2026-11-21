@@ -7,7 +7,7 @@ Use this checklist alongside `work_log.md`.
 Active threads — read these first to know what work is in flight:
 
 - **Weekly auto-update reliability** (claude-opus-5-5, 2026-11-21) — fixes
-  applied and chain restarted (job 2527402, runs 2026-11-27 10:00). Next action:
+  applied and chain restarted (job 2528037, runs 2026-11-27 10:00; chain ends after 2027-08-31). Next action:
   read that run's `~/logs/brainflow_update_<jobid>.out`, and watch the first
   real structural diff after it.
 
@@ -50,7 +50,7 @@ paths), which `NO_UPDATES_NEEDED` would not have caught.
 Applied 2026-11-21 (backup: `~/weekly_brainflow_update.sh.bak-2026-11-21`):
 resubmit via absolute `$SELF`; per-new-folder facts + "never ask questions"
 prompt rules; error commit stages `CHANGELOG.md`; Haiku co-author trailer;
-time limit 30 min → 1 h. Chain restarted as job 2527402.
+time limit 30 min → 1 h. Chain restarted as job 2528037 (after also adding `END_DATE=2027-08-31`).
 
 Remaining work:
 

@@ -4,6 +4,16 @@ Prepend new session notes to the top of this file.
 
 ## 2026-11-21
 
+### Weekly job end date (claude-opus-5-5)
+
+- Per user: the chain stops after end of August 2027. Added `END_DATE=2027-08-31`
+  to `~/weekly_brainflow_update.sh`; `resubmit_self` skips resubmission when the
+  next slot falls after it (last run 2027-08-27).
+- Had to `scancel` 2527402 and resubmit (now job 2528037) so the pending job
+  carries the edit — the frozen-copy lesson applies to every script change.
+- Verification: `bash -n` OK; simulated the weekly sequence from 2026-11-27 —
+  stops after the 2027-08-27 run; `scontrol write batch_script 2528037 - | diff - ~/weekly_brainflow_update.sh` — identical.
+
 ### Fix weekly job script + restart SLURM chain (claude-opus-5-5)
 
 - Edited `~/weekly_brainflow_update.sh` (outside repo; backup at

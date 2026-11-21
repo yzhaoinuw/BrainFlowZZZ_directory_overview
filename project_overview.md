@@ -38,6 +38,10 @@ sync." The job script itself lives **outside this repo**, in `$HOME`.
 - Resubmits itself via the absolute path in `$SELF`, never `"$0"` (SLURM's
   frozen spool copy) — see [Lessons Learned](#lessons-learned). Time limit 1 h;
   a run takes ~15–20 min, mostly the `du` over the archive.
+- **Termination:** `END_DATE=2027-08-31`. A run does not resubmit when the next
+  slot would fall after it, so the last run is 2027-08-27 and the chain then
+  stops. After that, the index is no longer auto-updated unless someone extends
+  `END_DATE` and restarts the chain.
 - Slurm logs: `~/logs/brainflow_update_%j.{out,err}`; on error it also copies
   Claude's raw output to `~/logs/brainflow_claude_<jobid>.txt`.
 
@@ -204,8 +208,9 @@ sbatch --begin="$next" "$SELF"
 ```
 
 Then `scancel` the pending job and `sbatch` the script once by hand so the new
-chain starts from the current file. (Applied 2026-11-21: chain restarted as job
-2527402, queued script verified identical to the file on disk.)
+chain starts from the current file. (Applied 2026-11-21: chain restarted, and
+again the same day after adding `END_DATE` — job 2528037; queued script
+verified identical to the file on disk.)
 
 **General rule.** For any self-resubmitting SLURM job: after editing the script,
 check `scontrol write batch_script` on the pending job before assuming the edit
