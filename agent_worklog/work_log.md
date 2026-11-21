@@ -4,6 +4,24 @@ Prepend new session notes to the top of this file.
 
 ## 2026-11-21
 
+### Treaty feedback filed upstream (claude-opus-5-5)
+
+- After scanning all 34 existing issues (open + closed) for overlap, filed:
+  - yzhaoinuw/agent_collab_treaty#36 — `validate` treats an HTML-comment opener inside inline
+    code/fences as a comment start; this repo's verification command (an `rg`
+    for the README's HTML-comment markers) hides the rest of `AGENTS.md` /
+    `work_log.md` from checks. Writing that literal in a log entry also makes
+    the entry fail `work-log-missing-verification` — reword around it.
+  - #37 — `unfilled-placeholder` misses the template's own `AGENTS.md`
+    placeholders in code spans/fences (follow-up to #23).
+  - #38 — upgrade report: work-log "prepend" wording, relocate rewriting fenced
+    diagrams, outside-reference report lacks the matched text.
+- Consequence here until #36 is fixed: `treaty validate` passing does **not**
+  cover the parts of `AGENTS.md` and `agent_worklog/work_log.md` after the first
+  HTML-comment opener in backticks — review those by eye.
+- Verification:
+  - Repros run against CLI 0.11.1 in a scratch venv (see the issue bodies).
+
 ### Weekly job end date (claude-opus-5-5)
 
 - Per user: the chain stops after end of August 2027. Added `END_DATE=2027-08-31`
