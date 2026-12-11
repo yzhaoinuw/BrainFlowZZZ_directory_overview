@@ -12,7 +12,7 @@ This is a shared archive for the Nedergaard lab's sleep-neuroscience project (ro
 
 | Data type | Count | Folders |
 |---|---|---|
-| EEG/EMG recordings (`.exp` files) | 126 | `eeg1/`, `eeg2/`, `EEG_NE/`, `EEG_NE_ASCII/`, `data_eeg_emg_241114/`, `data_eeg_emg_ne_241114/`, `Tina/FOR YUE/` |
+| EEG/EMG recordings (`.exp` files) | 126 | `eeg1/`, `eeg2/`, `EEG_NE/`, `EEG_NE_ASCII/`, `data_eeg_emg_241114/`, `data_eeg_emg_ne_241114/` |
 | Two-photon TIF image stacks | 57 | `CSD-TIF-Files/`, `CSD_Lymphatic_longBL/`, `CSD_Lymphatic_longBL_vs2/`, `VesselDiameterVerena/` |
 | Fiber photometry recordings | 3 | `Yue/48H_GLU_FP/`, `Yue/48H_SAL_FP/`, `Yue/48H_Glucose_RZ10-2_COM13(A)_COM12(C)/` |
 
@@ -30,10 +30,12 @@ This is a shared archive for the Nedergaard lab's sleep-neuroscience project (ro
 | Automated sleep staging (model training) | `sleep_scoring_model_training/` |
 | Automated sleep staging (inference/deployment) | `Yue/sleep_scoring/` |
 | NE sleep state analysis code and pipeline | `Yue/ne-sleep-state-analysis/` |
+| Norepinephrine (NE) and pain analysis | `Yue/ne-pain-analysis/` |
 | New data uploaded to test/extend the sleep model (2023) | `20231006_new_data_for_testing_the_model/` |
 | Converting any recording to NWB format | `make_nwb/` |
 | CSD (cortical spreading depression) TIF images | `CSD-TIF-Files/`, `CSD_Lymphatic_longBL/`, `CSD_Lymphatic_longBL_vs2/` |
 | Vessel / artery diameter analysis from TIF | `VesselDiameterVerena/` |
+| Capillary diameter and CO2 analysis | `Mike_G/Capillary Diameter CO2/`, `Yue/capillary-CO2-analysis/` |
 | Perivascular space (PVS) analysis and measurements | `AaronTran/PVS vs Distance/` |
 | Astrocyte endfoot geometry & AQP4/MLC1 imaging | `EndfootGeometry/` |
 | Viral tool core files / Alphafold predictions | `Viral_Tool_Core/` |

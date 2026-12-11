@@ -1,3 +1,11 @@
+## 2026-12-11
+
+- `Mike_G/` — added (*Mike_G*)
+- `Tina/` — removed (*Tina*)
+- `Yue/` — added (*Yue*)
+
+---
+
 ## 2026-12-04
 
 - `AaronTran/` — added (*AaronTran*)
